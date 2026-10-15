@@ -79,6 +79,7 @@ def weld(v, t, tol=2):
 
 
 def main():
+    global COLS
     ap = argparse.ArgumentParser()
     ap.add_argument("machine")
     ap.add_argument("out")
@@ -102,6 +103,9 @@ def main():
                            encoding="utf-8"))
     prefix = a.prefix or mj.get("short") or a.machine
     parts = build_parts(load_maker(MAKERS[a.machine]), a.machine)
+    # 画層 → 色。CAD の図面から出した表（無ければ色無しで出す）
+    cp = os.path.join(HERE, "..", "..", "DAM", "kenki", "ar_handover", "colors.json")
+    COLS = json.load(io.open(cp, encoding="utf-8"))["layers"] if os.path.isfile(cp) else {}
     hidden = set(pose.get("hidden") or [])
 
     nv_all = nf_all = 0
@@ -125,6 +129,10 @@ def main():
         if lay != cur_layer:
             rows.append("l %s" % lay)
             cur_layer = lay
+        # ★色。無いと AR で全部同じ色になる（2026-10-16）
+        rgb = COLS.get(lay, {}).get("rgb")
+        if rgb:
+            rows.append("c %d %d %d" % tuple(rgb))
         rows.append("m %d %d" % (len(w), len(t)))
         rows.extend("v %.2f %.2f %.2f" % tuple(q) for q in w)
         rows.extend("f %d %d %d" % (x + 1, y + 1, z + 1) for x, y, z in t)
