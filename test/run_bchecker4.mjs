@@ -30,7 +30,8 @@ for (const c of M.controls) lim[c.key] = c;
 // ★旋回 0 度は「車両前方」（格納の向き）。
 //   作業範囲図との突き合わせは +x 側でやりたいので、既定は 右90度 にしておく
 const base = {
-  outrigger: 2, angleSwing: -90, angleBoom1: 5, lengthBoom1: 6.0, angleBoom2: 0,
+  outrigger: 2, outriggerL: 2, outriggerR: 2,
+  angleSwing: -90, angleBoom1: 5, lengthBoom1: 6.0, angleBoom2: 0,
   angleSwivel: 0, angleBoom3: 0, lengthBoom3: 5.18, angleBoom4: 0, angleBasket: 0,
 };
 const P = st => poseBridgeChecker4(M, { ...base, ...st }, BASE);
@@ -202,9 +203,18 @@ console.log('[5] 操作の範囲');
 {
   // アウトリガは張出段で左右へ広がる
   const w = s => {
-    const p = P({ outrigger: s }).parts;
+    const p = P({ outrigger: s, outriggerL: s, outriggerR: s }).parts;
     return Math.abs(p.foot_fl[12] - p.foot_fr[12]);
   };
+  // ★左右を別々に張れる（スライド・ジャッキ各個操作）
+  const q = P({ outriggerL: 2, outriggerR: 0 }).parts;
+  const q0 = P({ outriggerL: 0, outriggerR: 0 }).parts;
+  const q2 = P({ outriggerL: 2, outriggerR: 2 }).parts;
+  ok('アウトリガ 左だけ最大にできる',
+     Math.abs(q.foot_bl[13] - q2.foot_bl[13]) < 1e-9 &&
+     Math.abs(q.foot_br[13] - q0.foot_br[13]) < 1e-9);
+  ok('左右そろえれば outrigger と同じ',
+     Math.abs(P({ outrigger: 0 }).parts.foot_bl[13] - q0.foot_bl[13]) < 1e-9);
   chk('アウトリガ フロント 中間1 張出 3.0m', w(0) / 1000, 3.0, 1e-9);
   chk('アウトリガ フロント 最大張出 4.04m', w(2) / 1000, 4.04, 1e-9);
 }

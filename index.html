@@ -280,7 +280,8 @@ async function loadMachine(id) {
     // ★カタログの作業範囲図に描かれている姿勢を初期値にする。
     //   第1ブームで高欄を越え、第2ブームを垂らし、第3ブームを橋の下へ
     //   差し込みきった形（この機械の見どころ）。旋回は左（BT-200 と同じ）
-    st = { outrigger: 2, angleSwing: 90, angleBoom1: 5, lengthBoom1: 6.88,
+    st = { outrigger: 2, outriggerL: 2, outriggerR: 2,
+           angleSwing: 90, angleBoom1: 5, lengthBoom1: 6.88,
            angleBoom2: 0, angleSwivel: 0, angleBoom3: 0, lengthBoom3: 11.61,
            angleBoom4: -23, angleBasket: 0 };
   } else {

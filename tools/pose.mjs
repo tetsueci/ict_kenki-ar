@@ -27,7 +27,8 @@ const KIN = {
 // ★index.html の既定値と合わせてある。片方だけ変えないこと
 const DEFAULTS = {
   bridge_checker4: {
-    outrigger: 2, angleSwing: 90, angleBoom1: 5, lengthBoom1: 6.88,
+    outrigger: 2, outriggerL: 2, outriggerR: 2,
+    angleSwing: 90, angleBoom1: 5, lengthBoom1: 6.88,
     angleBoom2: 0, angleSwivel: 0, angleBoom3: 0, lengthBoom3: 11.61,
     angleBoom4: -23, angleBasket: 0,
   },

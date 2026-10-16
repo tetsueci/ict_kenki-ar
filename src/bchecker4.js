@@ -159,14 +159,20 @@ export function poseBridgeChecker4(m, st0, base) {
   parts.turret = yawMat(B, r.sw);
 
   // アウトリガ。前後それぞれ、左右に張り出す
-  const stage = Math.max(0, Math.min((m.stages || []).length - 1, st.outrigger | 0));
+  //   ★左右を別々に張れる。カタログ「スライド・ジャッキ各個操作装置付」。
+  //     片側だけ歩道へ出す、という実際の停め方ができないと、
+  //     狭い規制帯では「地覆を踏む」か「規制線を越える」かしか無くなる
+  //     （2026-10-16 新川橋で行き詰まった）
+  const nstage = (m.stages || []).length - 1;
+  const pick = v => Math.max(0, Math.min(nstage, (v === undefined ? st.outrigger : v) | 0));
+  const stageOf = { r: pick(st.outriggerR), l: pick(st.outriggerL) };
   const at = (x, y, z) => [B[0] + x * Math.cos(a0) - y * Math.sin(a0),
                            B[1] + x * Math.sin(a0) + y * Math.cos(a0), B[2] + z];
   for (const [k, w, y] of [['f', d.outrigger_front, d.body_to_outrigger_f],
                            ['b', d.outrigger_rear, d.body_to_outrigger_r]]) {
     // ★車体は +y が前・+x が右。だから +x 側が 'r'
     for (const [side, sgn] of [['r', 1], ['l', -1]]) {
-      const half = w[stage] / 2;
+      const half = w[stageOf[side]] / 2;
       const yaw = a0 + (sgn > 0 ? 0 : Math.PI);
       parts['outrigger_' + k + side] =
         scaleX(yawMat(at(sgn * d.outrigger_base, y, d.outrigger_z), yaw),

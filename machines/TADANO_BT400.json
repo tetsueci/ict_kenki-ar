@@ -23,7 +23,10 @@
   ],
   "dims": {
     "swing_zero_from_front": 90.0,
-    "swing_to_boomfoot": [-634.0, 3043.0],
+    "swing_to_boomfoot": [
+      -634.0,
+      3043.0
+    ],
     "boom1_len": 6000.0,
     "boom1_stages": 2,
     "boom1tip_to_boom2": 880.0,
@@ -39,8 +42,16 @@
     "max_height": 16100.0,
     "max_radius": 11400.0,
     "max_depth": 17400.0,
-    "outrigger_front": [3000.0, 3520.0, 4040.0],
-    "outrigger_rear": [3140.0, 3660.0, 4180.0],
+    "outrigger_front": [
+      3000.0,
+      3520.0,
+      4040.0
+    ],
+    "outrigger_rear": [
+      3140.0,
+      3660.0,
+      4180.0
+    ],
     "body_to_outrigger_f": 7050.0,
     "body_to_outrigger_r": -1540.0,
     "outrigger_base": 600.0,
@@ -49,15 +60,33 @@
   },
   "eye": {
     "part": "basket",
-    "point": [1100.0, 0.0, 1550.0],
-    "forward": [1.0, 0.0, 0.0],
-    "up": [0.0, 0.0, 1.0],
+    "point": [
+      1100.0,
+      0.0,
+      1550.0
+    ],
+    "forward": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "up": [
+      0.0,
+      0.0,
+      1.0
+    ],
     "note": "★運転席ではなくバスケットの中に立った目。床の使える所のまん中（第4ブームの支柱をよけた）、立位の目の高さ 1550mm。手すり天端 1000 より 550 上なので前後左右と上がすべて開けている。自動水平装置があるので、どの姿勢でも傾かない"
   },
   "stages": [
-    { "name": "中間1張出" },
-    { "name": "中間2張出" },
-    { "name": "最大張出" }
+    {
+      "name": "中間1張出"
+    },
+    {
+      "name": "中間2張出"
+    },
+    {
+      "name": "最大張出"
+    }
   ],
   "controls": [
     {
@@ -133,8 +162,14 @@
       "step": 1
     },
     {
-      "key": "outrigger",
-      "label": "アウトリガ張出",
+      "key": "outriggerL",
+      "label": "アウトリガ張出（左）",
+      "type": "choice",
+      "from": "stages"
+    },
+    {
+      "key": "outriggerR",
+      "label": "アウトリガ張出（右）",
       "type": "choice",
       "from": "stages"
     }
