@@ -98,10 +98,11 @@ def make_hopper():
         lg.append(cyl_x(r0, r1, S0 - 80, 440, 70, 24))
     # 羽: 床・外の壁・前の壁。上は開けておく（合材を受ける）
     xo = HOPPER_W / 2
-    grn += both(bx, 700, xo, 50, HOPPER_L + 60, 550, 610)                       # 床
+    # ★床と前の壁は外の壁の内側（xo − 25）で止める。外の壁と同じ面に重ねるとちらつく
+    grn += both(bx, 700, xo - 25, 90, HOPPER_L + 60, 550, 610)                  # 床
     # 外の壁は天端が前 1,180 → 後ろ 1,940 へ上がる（側面図の羽の上端）
     grn += both(side_quad, xo - 25, xo, [(50, 550), (HOPPER_L + 60, 550), (HOPPER_L + 60, 1940), (50, 1180)])
-    grn += both(bx, 700, xo, 50, 90, 550, 1180)                                 # 前の壁
+    grn += both(bx, 700, xo - 25, 50, 90, 550, 1180)                            # 前の壁
     return {GREEN: merge(grn), GREY: merge(gry), LGREY: merge(lg)}
 
 
