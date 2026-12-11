@@ -11,7 +11,7 @@
     側面図は前を左に描いてある。図の「ホッパ前端からの距離 s」とは y = S0 - s。
 
   使い方:
-    python tools/make_s1800.py models/VOEGELE_S1800-5i
+    python tools/make_s1800.py models/S1800-5i
 """
 import io
 import json
@@ -167,7 +167,7 @@ def build():
 
 
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else "models/VOEGELE_S1800-5i"
+    out = sys.argv[1] if len(sys.argv) > 1 else "models/S1800-5i"
     os.makedirs(out, exist_ok=True)
     index, allv = {}, []
     for name, groups in build().items():

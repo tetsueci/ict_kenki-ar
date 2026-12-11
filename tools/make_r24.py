@@ -11,7 +11,7 @@
     側面図は前を左に描いてある。図の「前端からの距離 s」とは y = 2510 - s。
 
   使い方:
-    python tools/make_r24.py models/SAKAI_R2-4
+    python tools/make_r24.py models/R2-4
 """
 import io
 import json
@@ -224,7 +224,7 @@ def build():
 
 
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else "models/SAKAI_R2-4"
+    out = sys.argv[1] if len(sys.argv) > 1 else "models/R2-4"
     os.makedirs(out, exist_ok=True)
     parts = build()
     index, allv = {}, []
