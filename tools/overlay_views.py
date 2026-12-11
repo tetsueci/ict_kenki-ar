@@ -63,6 +63,8 @@ def main():
     for name, vw in cfg["views"].items():
         x0, y0, x1, y1 = vw["clip"]
         ox, oy = vw["origin"]
+        kh = float(vw.get("mm_per_pt_h", k))
+        kv = float(vw.get("mm_per_pt_v", k))
         pix = pg.get_pixmap(dpi=dpi, clip=fitz.Rect(x0, y0, x1, y1))
         base = Image.frombytes("RGB", (pix.width, pix.height), pix.samples).convert("RGBA")
         lay = Image.new("RGBA", base.size, (0, 0, 0, 0))
@@ -75,7 +77,7 @@ def main():
             if nn == 0:
                 continue
             f = 0.55 + 0.45 * abs(float(np.dot(n / nn, light)))
-            pts = [((ox + hh / k - x0) * sc, (oy - zz / k - y0) * sc) for hh, zz in zip(h, z)]
+            pts = [((ox + hh / kh - x0) * sc, (oy - zz / kv - y0) * sc) for hh, zz in zip(h, z)]
             items.append((float(d.mean()), pts, tuple(int(255 * c * f) for c in col[:3])))
         items.sort(key=lambda r: r[0])           # 奥から
         for _, pts, c in items:
@@ -83,7 +85,9 @@ def main():
         lay.putalpha(lay.getchannel("A").point(lambda a: 120 if a else 0))
         im = Image.alpha_composite(base, lay)
         # 図の線をもう一度上に（重ねても図の線が見えるように）
-        ink = base.convert("L").point(lambda g: 255 if g < 120 else 0)
+        # ★線とみなすのは「ほぼ黒」だけ。明るさで切るとカラーの図の濃い緑まで黒く塗った
+        rgb = np.asarray(base.convert("RGB")).astype(int)
+        ink = Image.fromarray(((rgb.max(axis=2) < 70) * 255).astype(np.uint8), "L")
         black = Image.new("RGBA", base.size, (0, 0, 0, 255))
         im.paste(black, (0, 0), ink)
         p = os.path.join(out, "overlay_%s.png" % name)

@@ -38,17 +38,20 @@ def main():
         x0, y0, x1, y1 = v["clip"]
         ox, oy = v["origin"]
         hs = v.get("h_sign", 1)
+        # ★図によっては縦と横で縮尺が違う（絵として描いた図）。view ごとに上書きできる
+        kh = float(v.get("mm_per_pt_h", k))
+        kv = float(v.get("mm_per_pt_v", k))
         pix = pg.get_pixmap(dpi=dpi, clip=fitz.Rect(x0, y0, x1, y1))
         im = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
         dw = ImageDraw.Draw(im, "RGBA")
 
         def px(mm_h, mm_v):
-            return ((ox + hs * mm_h / k - x0) * s, (oy - mm_v / k - y0) * s)
+            return ((ox + hs * mm_h / kh - x0) * s, (oy - mm_v / kv - y0) * s)
 
         # 範囲（mm）
-        h_lo = min(hs * (x0 - ox), hs * (x1 - ox)) * k
-        h_hi = max(hs * (x0 - ox), hs * (x1 - ox)) * k
-        v_lo, v_hi = (oy - y1) * k, (oy - y0) * k
+        h_lo = min(hs * (x0 - ox), hs * (x1 - ox)) * kh
+        h_hi = max(hs * (x0 - ox), hs * (x1 - ox)) * kh
+        v_lo, v_hi = (oy - y1) * kv, (oy - y0) * kv
         step = 100
         for m in range(int(h_lo // step) * step, int(h_hi) + step, step):
             a = px(m, 0)[0]
