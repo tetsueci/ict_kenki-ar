@@ -118,13 +118,17 @@ def make_front_rolls():
     steel = [cyl_x(xi, xo, AX_F, R, R), cyl_x(-xo, -xi, AX_F, R, R)]
     # ★ハブは面一（正面図でロールの外に出っ張りは無い。5mm だけ出して色を見せる）
     hub = [cyl_x(xo, xo + 5, AX_F, R, 250, 32), cyl_x(-xo - 5, -xo, AX_F, R, 250, 32)]
-    return {STEEL: merge(steel), DARK: merge(hub)}
+    # ★車軸。無いとロールが前フレーム（±430）から 70mm 離れて浮く（2026-12-11 指摘）
+    axle = [cyl_x(-xo, xo, AX_F, R, 120, 24)]
+    return {STEEL: merge(steel), DARK: merge(hub + axle)}
 
 
 def make_rear_roll():
     """後ロール 1 本（φ1,620 × 1,100）"""
     w = REAR_ROLL_W / 2
-    return {STEEL: merge([cyl_x(-w, w, AX_R, R, R)])}
+    # ★車軸。後ロール（±550）と側板（±580〜）の間をつなぐ
+    return {STEEL: merge([cyl_x(-w, w, AX_R, R, R)]), DARK: merge([cyl_x(-775, 775, AX_R, R, 120, 24)])}
+    #   ★車軸の端は側板の外面（±760）から 15mm 出す。同じ面だと奥行きの取り合いでちらつく
 
 
 def make_front_frame():
@@ -134,7 +138,8 @@ def make_front_frame():
     y.append(slope(-430, 430, 150, 1430, CLEARANCE, 1530, 1830))
     y.append(bx(-430, 430, 1430, 1745, 420, 1830))
     # フェンダ（正面図 x ±500〜±1,050・天端 1,630）
-    y += both(bx, FRONT_GAP / 2, FRONT_GAP / 2 + FRONT_ROLL_W, 150, 1500, 1620, 1660)
+    #   ★内側は中央の柱（±430）まで延ばして柱につなぐ。ロールの天端に触れているだけだと浮いて見える
+    y += both(bx, 430, FRONT_GAP / 2 + FRONT_ROLL_W, 150, 1500, 1620, 1660)
     lamps = [bx(-370, -230, 140, 150, 600, 700), bx(230, 370, 140, 150, 600, 700)]
     return {YELLOW: merge(y), GLASS: merge(lamps)}
 
@@ -157,7 +162,7 @@ def make_rear_frame():
     y.append(bx(-700, 700, 2700, 3540, 1050, 1555))
     y.append(slope(-700, 700, 3540, 4110, 1050, 1555, 1060))
     # 下回り（地上高 340）
-    under = [bx(-500, 500, 2690, 3320, CLEARANCE, 500)]
+    under = [bx(-580, 580, 2690, 3320, CLEARANCE, 500)]     # ★側板（±580）まで。離すと浮く
     return {YELLOW: merge(y), DARK: merge(under)}
 
 
@@ -178,25 +183,34 @@ def make_platform():
         blk.append(bx(x0, x1, 2150, 2400, 1450, 1900))           # 台と座面
         blk.append(bx(x0, x1, 2380, 2450, 1900, 2250))           # 背もたれ
         # 手すり（側面図 s 2,160〜2,660・z 1,830〜2,000）
-        xo0, xo1 = sorted((sg * 800, sg * 850))
-        yel.append(bx(xo0, xo1, 2160, 2660, 1450, 2000))
-        yel.append(bx(min(sg * 380, sg * 850), max(sg * 380, sg * 850), 2620, 2660, 1950, 2000))
+        # ★管の枠で組む（柱 3 本＋上の横棒 2 本）。柱は床（天端 1,450）に立てる。
+        #   板 1 枚＋横棒だと、横棒の端が座席の横で宙に出て見えた（2026-12-11）
+        xo0, xo1 = sorted((sg * 730, sg * 770))                  # 外側の列
+        xi0, xi1 = sorted((sg * 400, sg * 440))                  # 内側の柱
+        for sp in (2160, 2620):
+            yel.append(bx(xo0, xo1, sp, sp + 40, 1450, 2000))
+        yel.append(bx(xi0, xi1, 2620, 2660, 1450, 2000))
+        yel.append(bx(xo0, xo1, 2160, 2660, 1960, 2000))         # 外側の上の横棒
+        yel.append(bx(min(xi0, xo0), max(xi1, xo1), 2620, 2660, 1960, 2000))   # 後ろの上の横棒
     # 操作台（正面図 x −410〜+180・z 1,880〜2,080）とハンドル 2 つ（x ±610・z 約 2,100）
     yel.append(bx(-410, 180, 1500, 1700, 1450, 2080))
     for sg in (1, -1):
         x0, x1 = sorted((sg * 560, sg * 660))
-        yel.append(bx(x0, x1, 1560, 1700, 1450, 2000))           # 柱
+        yel.append(bx(x0, x1, 1560, 1700, 1450, 2060))           # 柱（★ハンドルの下面 2,050 まで届かせる）
         blk.append(cyl_z(sg * 610, S0 - 1680, 2050, 2090, 185))  # ハンドル
     # キャノピ（正面図 柱は x −200〜−100 の 1 本 = 側面図で 2 本の管、屋根 x ±930・z 2,940〜3,060）
     for s in (2420, 2560):
         yel.append(bx(-200, -100, s - 30, s + 30, 1450, 2940))
     yel.append(bx(-930, 930, 1495, 2850, 2940, HEIGHT))
-    # ミラー（正面図 x ±1,030〜±1,170・z 2,150〜2,380）と腕
+    # ミラー（正面図 x ±1,030〜±1,170・z 2,150〜2,380）。側面図では s≒1,400 に立つ棒が見える。
+    #   ★前フェンダ（x ±500〜±1,050・s 150〜1,500・天端 1,660）の上に柱を立てて支える
     for sg in (1, -1):
         x0, x1 = sorted((sg * 1030, sg * 1170))
-        blk.append(bx(x0, x1, 1590, 1620, 2150, 2380))
-        a0, a1 = sorted((sg * 850, sg * 1030))
-        blk.append(bx(a0, a1, 1595, 1615, 2250, 2280))
+        blk.append(bx(x0, x1, 1390, 1420, 2150, 2380))
+        p0, p1 = sorted((sg * 880, sg * 920))
+        blk.append(bx(p0, p1, 1385, 1425, 1640, 2270))           # 柱
+        a0, a1 = sorted((sg * 880, sg * 1030))
+        blk.append(bx(a0, a1, 1395, 1415, 2240, 2270))           # 腕
     return {YELLOW: merge(yel), DARK: merge(dark), BLACK: merge(blk)}
 
 
