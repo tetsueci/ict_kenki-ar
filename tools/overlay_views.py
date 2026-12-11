@@ -32,8 +32,18 @@ def load(path):
 
 
 def project(view, v, s0):
+    """図の向きごとの投影 → (横, 縦, 手前ほど大きい奥行き)。views.json の "proj" で選ぶ（無ければ図の名前）
+         side   左側から見た立面（前が左）。横 = s0 - y
+         side_r 右側から見た立面（前が右）。横 = y + s0（このとき maker は y = s - s0 で組む）
+         top_r  上から（前が右・機械の左が上）。横 = y + s0、縦 = -x
+         front  前から。横 = -x
+         rear   後ろから。横 = +x"""
     if view == "side":
-        return S(s0 - v[:, 1]), v[:, 2], -v[:, 0]        # 奥行き: 大きいほど手前
+        return S(s0 - v[:, 1]), v[:, 2], -v[:, 0]
+    if view == "side_r":
+        return v[:, 1] + s0, v[:, 2], v[:, 0]
+    if view == "top_r":
+        return v[:, 1] + s0, -v[:, 0], v[:, 2]
     if view == "front":
         return -v[:, 0], v[:, 2], v[:, 1]
     return v[:, 0], v[:, 2], -v[:, 1]
@@ -71,7 +81,7 @@ def main():
         dw = ImageDraw.Draw(lay)
         items = []
         for p3, col in tris:
-            h, z, d = project(name, p3, mk.S0)
+            h, z, d = project(vw.get("proj", name), p3, mk.S0)
             n = np.cross(p3[1] - p3[0], p3[2] - p3[0])
             nn = np.linalg.norm(n)
             if nn == 0:
