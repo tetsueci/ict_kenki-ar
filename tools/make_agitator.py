@@ -6,8 +6,8 @@
       図面には 3 台ある。大型（ブロック「アジテーター」）と 4t の 2 台（同じ形で色だけ違う）。
       4t は色の付いたほう（ブロック「0251rt」。図面では 1m 浮いているので地面へ下ろす）を使う。
   ★図面の単位は m。ここで mm・+y 前・+x 右・z 上に直す。
-  ★ドラム（drum）は部品の原点を回る軸の上に置く。_parts.json の pivot・axis（ドラムの軸の向き、
-    後ろ上がり）まわりに回す。軸は割った三角形の輪切りの中心から当てた。
+  ★動かさない（2026-12-16 AXIO さん「あじてーたは動かさない」）。GLB は body 1 つにドラムまで入れる。
+    ドラムの軸（輪切りの中心から当てた）は pose() の試しに使うだけ。
 
   使い方:
     python tools/make_agitator.py <large|4t> models/<出力>
@@ -103,20 +103,20 @@ def main():
     kind = sys.argv[1]
     out = sys.argv[2]
     os.makedirs(out, exist_ok=True)
-    parts, pv, ax = build_local(kind)
-    index = {}
-    for name, g in parts.items():
-        write_glb(os.path.join(out, name + ".glb"), g, name=name)
-        v = np.concatenate([x[0] for x in g.values()])
-        e = {"file": name + ".glb", "tris": int(sum(len(x[1]) for x in g.values())),
-             "min": [round(float(x), 1) for x in v.min(axis=0)],
-             "max": [round(float(x), 1) for x in v.max(axis=0)]}
-        if name == "drum":
-            e["parent"] = "body"
-            e["pivot"] = [round(float(x), 1) for x in pv]
-            e["axis"] = [round(float(x), 4) for x in ax]
-            e["note"] = "部品の原点 = ドラムの軸の上の点。pivot へ置き、axis（後ろ上がりのドラムの軸）まわりに回す"
-        index[name] = e
+    P = pose({}, kind)
+    g = {}
+    for part in P.values():
+        for col, (v, t) in part.items():
+            if col in g:
+                V, T = g[col]
+                g[col] = (np.r_[V, v], np.r_[T, t + len(V)])
+            else:
+                g[col] = (v, t)
+    write_glb(os.path.join(out, "body.glb"), g, name="body")
+    v = np.concatenate([x[0] for x in g.values()])
+    index = {"body": {"file": "body.glb", "tris": int(sum(len(x[1]) for x in g.values())),
+                      "min": [round(float(x), 1) for x in v.min(axis=0)],
+                      "max": [round(float(x), 1) for x in v.max(axis=0)]}}
     json.dump(index, open(os.path.join(out, "_parts.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     print(out, sum(e["tris"] for e in index.values()))
 
