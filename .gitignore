@@ -4,3 +4,5 @@ __pycache__/
 # 作り直すときは DAM\kenki\bridge から書き出す。手順は README
 acis/
 _sat/
+# バックホウの組の分ける前の形（make_core.py が作り、make_core_rig.py が読む。生成物）
+_core_src/

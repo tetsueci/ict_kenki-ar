@@ -9,6 +9,8 @@
   車体は組の 1 台目から取る。アンテナのように後ろにある違い（3D部品5）もそのアタッチメントに入る
 - 図面は前が -x。モデルの決まり（mm、z が上、+y が前、+x が右、原点は下部走行体の中心の地面）へ (x, y) → (y, -x) で回す
 - 出力: models/<id>/body.glb（バックホウは車体）、att_<n>.glb（アタッチメント）、_parts.json
+  ★バックホウの組（FAM）は _core_src/<id>/ へ書く（git に入れない）。make_core_rig.py がそこを読み、
+  関節で動く部品に分けて models/<id>/ へ書く
 """
 import os, sys, json
 import numpy as np
@@ -26,6 +28,7 @@ FAM = [("core_bh1", [4, 5, 6, 7, 8, 9, 10, 11], -31000.0),
        ("core_bh4", [18, 19, 20, 21], -10500.0)]
 SINGLE = [("core_mini1", 1), ("core_mini2", 2), ("core_bh0", 3)]
 TOL = 2.0
+SRC = os.path.join(os.path.dirname(OUT), "_core_src")         # バックホウの組の分ける前の形（make_core_rig.py が読む）
 
 
 def tris(B, i):
@@ -70,7 +73,7 @@ def groups(T, C):
 
 
 def save(mid, files, extra):
-    d = os.path.join(OUT, mid); os.makedirs(d, exist_ok=True)
+    d = os.path.join(SRC if mid in [f[0] for f in FAM] else OUT, mid); os.makedirs(d, exist_ok=True)
     info = {}
     for nm, (T, C) in files.items():
         write_glb(os.path.join(d, nm + ".glb"), groups(T, C), name=nm)

@@ -1,6 +1,7 @@
 """core_bh1〜4（make_core.py が作った body.glb・att*.glb）を、関節で動く部品に分ける。
 
-  python make_core_rig.py core_bh1      → models/core_bh1/ に部品ごとの GLB と _parts.json を書き直す
+  python make_core_rig.py core_bh1      → _core_src/core_bh1/ を読み、models/core_bh1/ を部品ごとの GLB と _parts.json で書き直す
+  （models/core_bh1/ の古い GLB は消してから書く。_core_src/ は make_core.py が作る・git に入れない）
 
 - 部品の形式は backhoe011 と同じ（parent・pivot・axis・aim・label・limit・linkage）。
   base / turret / boom / boom_cyl0,1 / arm / arm_cyl0,1 / bucket_cyl0,1 / lever は車体から、
@@ -116,10 +117,12 @@ def circ(c0, r0, c1, r1, s):
 
 
 def main(mid, outdir=None):
-    sp = SPEC[mid]; d = os.path.join(ROOT, "models", mid); out = outdir or d
+    sp = SPEC[mid]; d = os.path.join(ROOT, "_core_src", mid); out = outdir or os.path.join(ROOT, "models", mid)
     info = json.load(open(os.path.join(d, "_parts.json"), encoding="utf-8"))
-    src = info.get("source", info)                                  # 作り直しのときは元の一覧を見る
-    atts = src["attachments"]
+    atts = info["attachments"]
+    os.makedirs(out, exist_ok=True)
+    for f in os.listdir(out):                                        # 前の版の GLB を残さない
+        if f.endswith(".glb") or f == "_parts.json": os.remove(os.path.join(out, f))
     T, C = glb_tris(os.path.join(d, "body.glb")); lab = comps([(t, None) for t in T])
     groups = {nm: ks for nm, ks in sp["comp"].items() if ks}
     # turret は SPEC の部品・base 以外のいちばん大きい塊から
@@ -227,7 +230,7 @@ def main(mid, outdir=None):
         "extra_* はそのアタッチメントのときだけ、その親の部品に足すもの（アンテナなど）")
     for e in alist: e.pop("_rod", None); e.pop("_tube", None)
     index["attachments"] = alist
-    index["source"] = {"attachments": atts, "note": "make_core.py が作った body.glb・att*.glb（作り直しに使う）"}
+    index["source"] = {"attachments": atts, "note": "_core_src/ の att*.glb（make_core.py が作る）から分けた"}
     json.dump(index, open(os.path.join(out, "_parts.json"), "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1)
     for i, e in enumerate(alist, 1):
         top = e["bucket"]["max"][2]
